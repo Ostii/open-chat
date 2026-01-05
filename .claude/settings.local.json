@@ -34,7 +34,8 @@
       "Skill(speckit.specify:*)",
       "Skill(gc)",
       "Skill(gc:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(mkdir:*)"
     ]
   }
 }

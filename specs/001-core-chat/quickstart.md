@@ -1,8 +1,8 @@
 # Quickstart: Core Chat Setup
 
 **Feature**: 001-core-chat
-**Target**: Developers setting up Chat Flow for the first time
-**Goal**: Get from clone to running extension in <10 minutes (SC-001)
+**Target**: Developers setting up Open Chat for the first time
+**Goal**: Get from scaffolding to running extension in <10 minutes (SC-001)
 
 ## Prerequisites
 
@@ -19,38 +19,22 @@ npm --version   # Should be >= 9
 
 ---
 
-## Quick Start (5 Steps)
+## Quick Start (4 Steps)
 
-### 1. Clone Twinny Source
+### 1. Copy WebviewPanel Sample
 
 ```bash
-cd chat-flow
-git clone https://github.com/twinnydotdev/twinny.git temp-twinny
+cd open-chat
+git clone --depth 1 https://github.com/microsoft/vscode-extension-samples.git temp-samples
+cp -r temp-samples/webview-sample/* ./
+rm -rf temp-samples
 ```
 
-**Why**: Twinny is archived (Nov 2025) but provides the ~6k LOC foundation we're building on.
+**Why**: Microsoft's official webview-sample provides the canonical WebviewPanel pattern.
 
 ---
 
-### 2. Copy Twinny Files
-
-```bash
-# Copy source files
-cp -r temp-twinny/src ./
-cp -r temp-twinny/assets ./
-cp temp-twinny/package.json ./
-cp temp-twinny/tsconfig.json ./
-cp temp-twinny/.eslintrc.cjs ./
-
-# Copy config files
-cp temp-twinny/.vscode/launch.json .vscode/ || mkdir -p .vscode && cp temp-twinny/.vscode/launch.json .vscode/
-```
-
-**Result**: You now have Twinny's codebase as starting point.
-
----
-
-### 3. Install Dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
@@ -58,46 +42,52 @@ npm install
 
 **Expected time**: 1-2 minutes
 
-**Troubleshooting**:
-- If you see peer dependency warnings, these are normal for VS Code extensions
-- If install fails, delete `node_modules/` and `package-lock.json`, then retry
+**Dependencies installed**:
+- `vscode` - VS Code Extension API
+- `esbuild` - Fast bundler
+- `typescript` - Type checking
+- `mocha`, `@vscode/test-electron` - Testing framework
 
 ---
 
-### 4. Build Extension
+### 3. Build Extension
 
 ```bash
-npm run watch
+npm run compile
 ```
 
 **What this does**:
 - Compiles TypeScript → JavaScript
-- Watches for file changes
-- Rebuilds automatically (hot reload in <5 seconds per SC-009)
+- Bundles extension code with esbuild
+- Outputs to `out/` directory
+
+**For development with hot reload**:
+```bash
+npm run watch
+```
 
 **Expected output**:
 ```
-> twinny@3.23.31 watch
-> node scripts/build.mjs --watch
+> compile
+> tsc -p ./
 
-[build] Extension built successfully
-[watch] Watching for changes...
+Extension compiled successfully
 ```
-
-Leave this terminal running!
 
 ---
 
-### 5. Launch Extension Development Host
+### 4. Launch Extension Development Host
 
-1. Open VS Code in the `chat-flow` directory
+1. Open VS Code in the `open-chat` directory
 2. Press **F5** (or Run → Start Debugging)
 3. A new "Extension Development Host" window opens
-4. Look for the Chat Flow icon in the Activity Bar (left sidebar)
+4. Open command palette (`Cmd+Shift+P` / `Ctrl+Shift+P`)
+5. Run "Open Chat: New Chat" command
 
-**Expected result** (from spec FR-003):
+**Expected result**:
 - Extension Development Host window opens
-- Chat sidebar visible in Activity Bar
+- Command palette shows "Open Chat: New Chat"
+- Running command opens chat panel as editor tab
 - Extension activates in <2 seconds (SC-002)
 
 ---
@@ -107,14 +97,14 @@ Leave this terminal running!
 ### Test 1: Extension Runs
 
 - [ ] Extension Development Host window opened
-- [ ] Chat Flow icon appears in Activity Bar
-- [ ] Clicking icon shows chat sidebar
+- [ ] "Open Chat: New Chat" command appears in command palette
+- [ ] Running command opens panel as editor tab
 - [ ] No errors in Debug Console
 
 ### Test 2: Hot Reload Works
 
-1. Open `src/extension/chat.ts`
-2. Add a `console.log('Hello from Chat Flow')`
+1. Open `src/extension.ts`
+2. Add a `console.log('Hello from Open Chat')`
 3. Save file
 4. Watch terminal for rebuild (~2-5 seconds)
 5. Reload Extension Development Host (`Cmd+R` or `Ctrl+R`)
@@ -122,11 +112,13 @@ Leave this terminal running!
 
 ✅ **Pass**: Hot reload works per SC-009 (<5 seconds)
 
-### Test 3: Basic Chat (if Twinny already functional)
+### Test 3: Multiple Panels
 
-1. Open chat sidebar
-2. Type a message
-3. Verify UI responds (even if no LLM backend yet)
+1. Run "Open Chat: New Chat" command 3 times
+2. Verify 3 separate editor tabs open
+3. Each panel should be independent
+
+✅ **Pass**: Multi-panel architecture works
 
 ---
 
@@ -134,36 +126,25 @@ Leave this terminal running!
 
 Once setup is complete:
 
-1. **Read architecture docs**: `docs/research/vs-code-chat-extension-multi-tab-research-*.md`
+1. **Read architecture docs**: `docs/research/chat-extension-architecture-research-*.md`
 2. **Review implementation plan**: `specs/001-core-chat/plan.md`
 3. **Check data model**: `specs/001-core-chat/data-model.md`
-4. **Run tests**: `npm run test` (once test setup is complete)
+4. **Review tasks**: `specs/001-core-chat/tasks.md`
+5. **Begin implementation**: Follow Phase 1-2.5 tasks to build core extension
 
 ---
 
 ## Common Issues
 
-### Issue: npm install peer dependency warnings
+### Issue: Extension doesn't activate
 
-**Symptom**: Warnings about TypeScript version conflicts with react-i18next
+**Symptom**: Command doesn't appear in palette or extension doesn't load
 
 **Solution**:
-```bash
-npm install --legacy-peer-deps
-```
-
-**Why**: Twinny uses TypeScript 4.9.5 but react-i18next 15.7.4 expects TypeScript ^5. The `--legacy-peer-deps` flag allows installation despite this mismatch.
-
----
-
-### Issue: Build fails with "apache-arrow" not found
-
-**Status**: ✅ Already fixed in [scripts/build.mjs](../../../scripts/build.mjs:10) line 10
-
-**If reverting to original Twinny**: Add `"apache-arrow"` to the `external` array in `extensionConfig`:
-```javascript
-external: ["vscode", "esbuild", "./xhr-sync-worker.js", "sodium-native", "udx-native", "b4a", "apache-arrow"],
-```
+1. Check package.json has proper activation events
+2. Verify VS Code version is 1.84+
+3. Check Debug Console for errors
+4. Ensure `npm run compile` completed without errors
 
 ---
 
@@ -171,8 +152,8 @@ external: ["vscode", "esbuild", "./xhr-sync-worker.js", "sodium-native", "udx-na
 
 **Solution**:
 1. Ensure `.vscode/launch.json` exists
-2. Check VS Code is opened in `chat-flow` directory (not parent)
-3. Verify `npm run watch` is running
+2. Check VS Code is opened in `open-chat` directory (not parent)
+3. Verify `npm run compile` or `npm run watch` completed successfully
 
 ---
 
@@ -188,18 +169,18 @@ npm install --save-dev @types/vscode@^1.84.0
 ### Issue: Build errors about missing dependencies
 
 **Solution**:
-1. Check `package.json` has all Twinny's dependencies
-2. Delete `node_modules/` and reinstall: `npm install`
-3. Verify Node.js version is 18+
+1. Delete `node_modules/` and reinstall: `npm install`
+2. Verify Node.js version is 18+
+3. Check `package.json` has required dependencies
 
 ---
 
-### Issue: Extension activates slowly (>5 seconds)
+### Issue: TypeScript compilation errors
 
-**Diagnosis**:
-1. Check Debug Console for errors
-2. Look for large file imports
-3. Profile with VS Code's extension profiler
+**Solution**:
+1. Ensure TypeScript is installed: `npm install --save-dev typescript`
+2. Verify tsconfig.json exists and is valid
+3. Run `npx tsc --noEmit` to check for type errors
 
 ---
 
@@ -219,16 +200,16 @@ npm install --save-dev @types/vscode@^1.84.0
 npm run test
 ```
 
-**What it does** (from research.md):
-1. Builds tests (`npm run build-tests`)
-2. Builds extension (`npm run build`)
-3. Runs linter (`npm run lint`)
-4. Executes Mocha test suite
+**What it does**:
+1. Compiles TypeScript
+2. Runs Mocha test suite
+3. Executes tests in VS Code Extension Test Runner
 
 ### Debugging
 
-- **Extension backend**: Set breakpoints in `src/extension/**/*.ts`, debug in main VS Code window
-- **Webview frontend**: Open Developer Tools in Extension Development Host (`Help > Toggle Developer Tools`)
+- **Extension backend**: Set breakpoints in `src/*.ts`, debug in main VS Code window
+- **Webview UI**: Open Developer Tools in Extension Development Host (`Help > Toggle Developer Tools`)
+- **Console logs**: View in Debug Console (main window) or DevTools (webview)
 
 ---
 
@@ -236,14 +217,13 @@ npm run test
 
 | Step | Time | Cumulative |
 |------|------|------------|
-| Clone Twinny | 30s | 0:30 |
-| Copy files | 30s | 1:00 |
-| Install dependencies | 2min | 3:00 |
-| Build extension | 1min | 4:00 |
-| Launch Dev Host | 30s | 4:30 |
-| Verify setup | 2min | 6:30 |
+| Copy WebviewPanel sample | 30s | 0:30 |
+| Install dependencies | 2min | 2:30 |
+| Build extension | 1min | 3:30 |
+| Launch Dev Host | 30s | 4:00 |
+| Verify setup | 2min | 6:00 |
 
-**Buffer**: 3:30 for troubleshooting → **Total: <10 minutes** ✅
+**Buffer**: 4:00 for troubleshooting → **Total: <10 minutes** ✅
 
 ---
 
@@ -251,12 +231,14 @@ npm run test
 
 You've successfully completed quickstart when:
 
-✅ Extension Development Host launches with chat sidebar visible (FR-001, FR-002, FR-003)
+✅ Extension Development Host launches successfully
+✅ "Open Chat: New Chat" command appears in palette
+✅ Command opens panel as editor tab
+✅ Multiple panels can be created independently
 ✅ Hot reload works in <5 seconds (SC-009)
 ✅ No errors in Debug Console
-✅ You can make a code change and see it reflected
 
-**Ready for**: Implementing multi-instance and internal tabs features!
+**Ready for**: Implementing ChatPanelManager and CCR integration!
 
 ---
 

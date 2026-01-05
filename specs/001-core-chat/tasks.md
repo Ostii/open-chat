@@ -25,202 +25,185 @@ VS Code extension structure (from plan.md):
 
 ## Phase 1: Setup (Project Initialization)
 
-**Purpose**: Clone Twinny and establish basic project structure
+**Purpose**: Bootstrap extension from microsoft/vscode-extension-samples/webview-sample pattern
 
-- [ ] T001 Clone Twinny repository into temp-twinny/ directory
-- [ ] T002 [P] Copy src/ directory from temp-twinny/ to project root
-- [ ] T003 [P] Copy assets/ directory from temp-twinny/ to project root
-- [ ] T004 [P] Copy package.json from temp-twinny/ to project root
-- [ ] T005 [P] Copy tsconfig.json from temp-twinny/ to project root
-- [ ] T006 [P] Copy .eslintrc.cjs from temp-twinny/ to project root
-- [ ] T007 [P] Copy .vscode/launch.json from temp-twinny/ to .vscode/ (create directory if needed)
-- [ ] T008 Install npm dependencies with npm install
-- [ ] T009 Verify build succeeds with npm run watch
+- [ ] T001 Copy microsoft/vscode-extension-samples/webview-sample as starting point
+- [ ] T002 [P] Create src/ directory for extension source files
+- [ ] T003 [P] Create media/ directory for webview assets
+- [ ] T004 [P] Create tests/ directory for test suites
+- [ ] T005 [P] Create package.json with extension metadata (name: "open-chat", displayName: "Open Chat")
+- [ ] T006 [P] Create tsconfig.json targeting ES2020 with VS Code types
+- [ ] T007 [P] Create esbuild.config.js with two entry points (extension.ts, webview.js)
+- [ ] T008 [P] Create .vscode/launch.json for Extension Development Host debugging
+- [ ] T009 Install npm dependencies (vscode, esbuild, typescript, mocha, @vscode/test-electron)
+- [ ] T010 Verify build succeeds with npm run compile
 
-**Checkpoint**: Twinny codebase is copied and builds successfully
+**Checkpoint**: Extension scaffolding complete and builds successfully
 
 ---
 
 ## Phase 2: Foundational (Blocking Prerequisites)
 
-**Purpose**: Core type definitions that all user stories depend on
+**Purpose**: Core type definitions that all implementation depends on
 
-**⚠️ CRITICAL**: No user story work can begin until this phase is complete
+**⚠️ CRITICAL**: No implementation work can begin until this phase is complete
 
-- [x] T010 [P] Add ChatSession interface to src/common/types.ts (id, title, messages, createdAt, updatedAt, context, metadata)
-- [x] T011 [P] Add Message interface to src/common/types.ts (id, role, content, timestamp)
-- [x] T012 [P] Add SessionManager interface to src/common/types.ts (sessions, activeSessionId, methods)
+- [ ] T011 [P] Add ChatPanel interface to src/types.ts (panel: WebviewPanel, panelId: string, agentId: string)
+- [ ] T012 [P] Add Message interface to src/types.ts (role: 'user' | 'assistant', content: string, timestamp: number)
+- [ ] T013 [P] Add StreamMessage interface to src/types.ts (type: 'streamChunk' | 'streamEnd' | 'streamError', content?: string, error?: string)
 
-**Checkpoint**: Type definitions complete - ready for extension backend implementation
+**Checkpoint**: Type definitions complete - ready for extension implementation
 
 ---
 
-## Phase 2.5: Extension Backend Session Management
+## Phase 2.5: Core Extension Implementation
 
-**Purpose**: Implement extension-side session handling and message protocol that webview depends on
+**Purpose**: Implement ChatPanelManager, message passing, and CCR streaming
 
-**⚠️ CRITICAL**: This phase must complete before User Story 3 (internal tabs) can be implemented, as the webview needs the message protocol handlers
+**⚠️ CRITICAL**: This phase implements the core multi-panel architecture
 
-### Analyze Twinny's Existing Architecture
+### Implement ChatPanelManager Class
 
-- [ ] T013 Identify current storage pattern in src/extension/session-manager.ts and src/extension/conversation-history.ts
-- [ ] T014 Document Twinny's existing message event names from src/common/constants.ts (CONVERSATION_EVENT_NAME)
-- [ ] T015 Identify modification points in conversation-history.ts for multi-session support
+Based on docs/research/chat-extension-architecture-research-claude-desktop pattern
 
-### Implement Message Protocol (Webview ↔ Extension)
+- [ ] T014 Create ChatPanelManager class in src/panel-manager.ts with private static Map to track panels
+- [ ] T015 Implement createPanel method (generate panelId, create WebviewPanel, inject panelId into HTML, register message handlers, track in Map)
+- [ ] T016 Implement postToPanel method (retrieve panel from Map by panelId, call webview.postMessage)
+- [ ] T017 Implement getAll method (return panels Map for debugging/monitoring)
+- [ ] T018 Implement panel disposal handler (onDidDispose → remove from Map, cleanup resources)
+- [ ] T019 Implement getHtml method (return HTML template with injected PANEL_ID and AGENT_ID script variables)
 
-Per contracts/webview-extension-protocol.md
+### Implement Message Passing
 
-- [ ] T016 [P] Add message type constants to src/common/constants.ts (SESSION_CREATE, SESSION_SWITCH, SESSION_CLOSE, SESSION_SAVE, SESSION_GET_ALL)
-- [ ] T017 [P] Add server message type constants to src/common/constants.ts (SESSION_CREATED, SESSION_LIST, SESSION_CLOSED, SESSION_RESTORE, ERROR)
-- [ ] T018 Implement SESSION_CREATE handler in src/extension/conversation-history.ts (create session, generate UUID, return SESSION_CREATED)
-- [ ] T019 Implement SESSION_SWITCH handler in src/extension/conversation-history.ts (update activeSessionId, confirm switch)
-- [ ] T020 Implement SESSION_CLOSE handler in src/extension/conversation-history.ts (remove session, send SESSION_CLOSED)
-- [ ] T021 Implement SESSION_SAVE handler in src/extension/conversation-history.ts (persist to globalState)
-- [ ] T022 Implement SESSION_GET_ALL handler in src/extension/conversation-history.ts (return SESSION_LIST with all sessions)
-- [ ] T023 Wire up message listeners in extension activation (src/extension/index.ts or provider)
+- [ ] T020 [P] Add onDidReceiveMessage listener in createPanel for webview → extension messages
+- [ ] T021 Implement handleMessage method (route messages by command type: 'chat', 'stop', etc.)
+- [ ] T022 Connect 'chat' command to streamChatCompletion function with panelId routing
 
-### Implement Extension-Side Persistence
+### Implement CCR Streaming Integration
 
-Per contracts/webview-extension-protocol.md state persistence requirements
+Based on docs/research/chat-extension-architecture-research-claude-desktop SSE pattern
 
-- [ ] T024 Implement globalState.update for chatSessions in src/extension/conversation-history.ts
-- [ ] T025 Implement globalState.update for activeSessionId in src/extension/conversation-history.ts
-- [ ] T026 Implement session restore from globalState on extension activation
-- [ ] T027 Implement periodic backup timer (every 30 seconds if changes detected)
-- [ ] T028 Implement pre-deactivation save hook in extension deactivate function
+- [ ] T023 Create streamChatCompletion function in src/ccr-stream.ts
+- [ ] T024 Implement fetch to http://127.0.0.1:3456/v1/chat/completions with stream: true
+- [ ] T025 Implement SSE parsing with getReader() and TextDecoder
+- [ ] T026 Implement line buffering (split on \n, keep incomplete line)
+- [ ] T027 Parse data: JSON lines, extract choices[0].delta.content
+- [ ] T028 Send streamChunk messages to panel via ChatPanelManager.postToPanel
+- [ ] T029 Send streamEnd message on completion
+- [ ] T030 Implement error handling (send streamError message to panel)
+- [ ] T031 Add AbortController support for stop functionality
 
-### Implement Error Handling
+### Implement Extension Entry Point
 
-Per contracts/webview-extension-protocol.md error handling section
+- [ ] T032 Create activate function in src/extension.ts
+- [ ] T033 Register 'openChat.newChat' command that calls ChatPanelManager.createPanel
+- [ ] T034 Add command to package.json contributes.commands
+- [ ] T035 Implement deactivate function (cleanup if needed)
 
-- [ ] T029 [P] Implement SESSION_NOT_FOUND error message sender (when webview requests invalid session ID)
-- [ ] T030 [P] Implement STORAGE_FAILED error message sender (when globalState persistence fails)
-- [ ] T031 Add corrupted state recovery in restore logic (log error, initialize empty sessions, notify webview)
-- [ ] T032 Add webview crash recovery (extension backup in globalState survives crash, restore on webview recreation)
-
-### Session Title Auto-Generation
-
-Per data-model.md ChatSession.title field
-
-- [ ] T033 Implement auto-title generation from first user message in src/extension/conversation-history.ts
-- [ ] T034 Add support for user-editable session titles (SESSION_UPDATE_TITLE message type and handler)
-
-**Checkpoint**: Extension backend ready - webview can now communicate via message protocol, sessions persist to globalState
+**Checkpoint**: Extension backend complete - panels can be created, messages routed, CCR streaming works
 
 ---
 
 ## Phase 3: User Story 1 - Run Extension in Development Mode (Priority: P1) 🎯 MVP
 
-**Goal**: Developer can clone Twinny, run npm install, launch Extension Development Host, and see chat sidebar
+**Goal**: Developer can build extension, launch Extension Development Host, and open chat panel
 
-**Independent Test**: Run `npm install && npm run watch`, press F5, verify Extension Development Host launches with visible chat sidebar (quickstart.md steps 1-5)
+**Independent Test**: Run `npm run compile`, press F5, run "Open Chat: New Chat" command, verify panel opens in editor (quickstart.md validation)
 
 ### Implementation for User Story 1
 
-- [ ] T035 [US1] Configure package.json engines to require VS Code ^1.84.0
-- [ ] T036 [US1] Verify package.json scripts include watch, build, test, pretest, lint
-- [ ] T037 [US1] Test Extension Development Host launch (F5) and verify chat sidebar appears in Activity Bar
-- [ ] T038 [US1] Verify hot reload works by making code change in src/extension/chat.ts and checking rebuild time <5 seconds
-- [ ] T039 [US1] Document any deviations from Twinny's original setup in quickstart.md
+- [ ] T036 [US1] Configure package.json engines to require VS Code ^1.84.0
+- [ ] T037 [US1] Add npm scripts to package.json (compile, watch, test, lint)
+- [ ] T038 [US1] Test Extension Development Host launch (F5) and verify extension activates
+- [ ] T039 [US1] Test command palette → "Open Chat: New Chat" → verify panel opens as editor tab
+- [ ] T040 [US1] Verify hot reload works by changing src/extension.ts and checking rebuild time <5 seconds
+- [ ] T041 [US1] Test multiple panel creation (run "New Chat" 3 times, verify 3 editor tabs)
 
-**Checkpoint**: Extension runs in development mode, hot reload works, chat sidebar visible (FR-001, FR-002, FR-003, SC-001, SC-009)
-
----
-
-## Phase 4: User Story 2 - Independent Chat Sessions per Window (Priority: P1)
-
-**Goal**: Each VS Code window maintains separate conversation history using file-based workspace storage
-
-**Independent Test**: Open 2+ VS Code windows, send different messages in each, close/reopen windows, verify histories remain separate (spec.md lines 36-38)
-
-### Implementation for User Story 2
-
-- [ ] T040 [US2] Add WorkspaceStorage interface to src/common/types.ts (workspaceId, sessionsPath, sessions)
-- [ ] T041 [US2] Implement workspace ID generation in src/extension/conversation-history.ts using workspace URI hash
-- [ ] T042 [US2] Configure storage strategy to use file-based persistence in src/extension/session-manager.ts
-- [ ] T043 [US2] Implement session save to workspace-specific storage path (e.g., .chat-flow/sessions/<workspace-hash>.json)
-- [ ] T044 [US2] Implement session restore from workspace storage on extension activation
-- [ ] T045 [US2] Add storage directory creation if not exists (FR-014 graceful initialization)
-- [ ] T046 [US2] Add error handling for corrupted storage files (log error, initialize empty sessions)
-- [ ] T047 [US2] Test with 4 VS Code windows simultaneously and verify complete isolation (SC-002)
-- [ ] T048 [US2] Test conversation persistence across restart (close window, reopen, verify history restored - SC-003)
-
-**Checkpoint**: Multi-instance support works, each window has independent storage, persistence across restarts verified (FR-004, FR-005, FR-006, SC-002, SC-003)
+**Checkpoint**: Extension runs in development mode, hot reload works, chat panels open as editor tabs (FR-001, FR-002, SC-001, SC-009)
 
 ---
 
-## Phase 5: User Story 3 - Multiple Concurrent Chats within Single Window (Priority: P1)
+## Phase 4: Webview UI Implementation (Priority: P1)
 
-**Goal**: User can create 5+ concurrent chat sessions with internal tab UI, switch between them, and maintain independent histories
+**Goal**: Implement chat UI in webview with message list, input field, and send button
 
-**Independent Test**: Click "New Chat" 5 times, send different messages in each tab, switch between tabs, close/reopen sidebar, verify all sessions and active tab state restored (spec.md lines 52-56)
+**Independent Test**: Open chat panel, type message, click send, verify message appears and streaming response displays
 
-### Implementation for User Story 3
+### Implementation for Webview UI
 
-- [ ] T049 [P] [US3] Create SessionManager class in src/webview/session-manager.ts with sessions array and activeSessionId state
-- [ ] T050 [P] [US3] Add tab bar component to src/webview/conversation-history.tsx (HTML/CSS tab UI)
-- [ ] T051 [US3] Implement createSession method in SessionManager (send SESSION_CREATE to extension, handle SESSION_CREATED response)
-- [ ] T052 [US3] Implement switchSession method in SessionManager (send SESSION_SWITCH to extension, update activeSessionId, render)
-- [ ] T053 [US3] Implement closeSession method in SessionManager (show confirmation dialog, send SESSION_CLOSE to extension)
-- [ ] T054 [US3] Implement persist method in SessionManager using vscode.setState and SESSION_SAVE message to extension
-- [ ] T055 [US3] Implement restore method in SessionManager (send SESSION_GET_ALL on init, handle SESSION_RESTORE/SESSION_LIST)
-- [ ] T056 [US3] Add "New Chat" button to tab bar UI in src/webview/conversation-history.tsx
-- [ ] T057 [US3] Add tab click handlers for session switching in src/webview/conversation-history.tsx
-- [ ] T058 [US3] Add tab close buttons (X icon) in src/webview/conversation-history.tsx
-- [ ] T059 [US3] Implement session close confirmation dialog in src/webview/conversation-history.tsx
-- [ ] T060 [US3] Implement session limit warning dialog (at 10 sessions) and hard limit (at 20 sessions) in src/webview/session-manager.ts
-- [ ] T061 [US3] Update useConversationHistory hook in src/webview/hooks/useConversationHistory.ts to support multi-session state
-- [ ] T062 [US3] Add CSS styles for tab bar in src/webview/styles/conversation-history.module.css (tabs, active tab highlighting)
-- [ ] T063 [US3] Add CSS styles for dialogs in src/webview/styles/conversation-history.module.css (confirmation, warnings)
-- [ ] T064 [US3] Update chat message area to display only activeSession messages in src/webview/conversation-history.tsx
-- [ ] T065 [US3] Add error handling for SESSION_NOT_FOUND and STORAGE_FAILED messages from extension
-- [ ] T066 [US3] Display session titles in tab UI using ChatSession.title field
-- [ ] T067 [US3] Test tab switching performance (must complete in <200ms - SC-005)
-- [ ] T068 [US3] Test sidebar hide/reopen with session restoration (all tabs + active tab state - FR-010, SC-006)
-- [ ] T069 [US3] Test creating 5+ concurrent sessions and verify independent histories (FR-007, FR-009, SC-004)
-- [ ] T070 [US3] Test session limit warning and hard limit behavior
-- [ ] T071 [US3] Measure memory usage with 5 concurrent sessions (must be <250MB - SC-007)
+- [ ] T042 [P] Create HTML template in ChatPanelManager.getHtml with message list container, input field, send button
+- [ ] T043 [P] Add VS Code CSS variables for theme compatibility (--vscode-foreground, --vscode-background, etc.)
+- [ ] T044 Create media/webview.js with acquireVsCodeApi() call (call once, store reference)
+- [ ] T045 Implement postMessage for sending chat messages (command: 'chat', prompt: string)
+- [ ] T046 Implement addEventListener('message') for receiving streamChunk/streamEnd/streamError
+- [ ] T047 Implement appendMessage function (create message div, add to container, scroll to bottom)
+- [ ] T048 Implement updateLastMessage function (for streaming: update last assistant message content)
+- [ ] T049 Add send button click handler (read input value, postMessage, clear input, disable button)
+- [ ] T050 Add Enter key handler on input field (submit on Enter, Shift+Enter for newline)
+- [ ] T051 Implement button state management (disable during streaming, enable on streamEnd/streamError)
+- [ ] T052 Add basic CSS styling (message bubbles, user vs assistant colors, input styling)
 
-**Checkpoint**: Internal tabs work, session switching is fast, state persists, memory usage within limits (FR-007 through FR-012, SC-004 through SC-007)
+**Checkpoint**: Chat UI works, messages send/receive, streaming displays correctly (FR-007, FR-008)
 
 ---
 
-## Phase 6: User Story 4 - Rebrand to Chat Flow (Priority: P2)
+## Phase 5: Multi-Panel Features & Polish (Priority: P1)
 
-**Goal**: Extension displays "Chat Flow" branding in all user-visible locations instead of "Twinny"
+**Goal**: Enhance multi-panel experience with titles, persistence, and panel management
 
-**Independent Test**: Check Extensions panel, sidebar header, and command palette for "Chat Flow" branding (spec.md lines 75-77)
+**Independent Test**: Open 5+ chat panels, send different messages, verify independent histories, close/reopen VS Code, verify panels don't auto-restore (expected behavior)
 
-### Implementation for User Story 4
+### Implementation for Multi-Panel Features
 
-- [ ] T072 [P] [US4] Update displayName to "Chat Flow" in package.json
-- [ ] T073 [P] [US4] Update publisher and name fields in package.json for Chat Flow identity
-- [ ] T074 [P] [US4] Update sidebar title in package.json contributes.viewsContainers.activitybar
-- [ ] T075 [P] [US4] Update command names to use "chatflow" prefix in package.json contributes.commands
-- [ ] T076 [P] [US4] Update extension description in package.json
-- [ ] T077 [US4] Search and replace "Twinny" with "Chat Flow" in UI strings in src/webview/ components
-- [ ] T078 [US4] Verify branding appears correctly in Extensions panel (FR-013)
-- [ ] T079 [US4] Verify branding appears correctly in sidebar header (FR-013)
-- [ ] T080 [US4] Verify commands show "Chat Flow" prefix in command palette (FR-013, SC-008)
+- [ ] T053 [P] Implement dynamic panel titles in ChatPanelManager.createPanel (e.g., "Chat 1", "Chat 2", or extract from first message)
+- [ ] T054 [P] Add panel counter to ChatPanelManager (increment on each createPanel call)
+- [ ] T055 Implement webview state persistence using vscode.getState()/setState() in media/webview.js
+- [ ] T056 Save message history to state on each new message (in appendMessage function)
+- [ ] T057 Restore message history from state on webview load (in window.addEventListener('load'))
+- [ ] T058 Test creating 5+ panels and verify each maintains independent conversation history
+- [ ] T059 Test panel switching (click between tabs) and verify no cross-contamination of messages
+- [ ] T060 Add stop button to webview UI (send 'stop' command to extension)
+- [ ] T061 Implement stop handler in ChatPanelManager (abort ongoing fetch via AbortController)
+- [ ] T062 Test stop functionality during streaming response
 
-**Checkpoint**: Extension displays "Chat Flow" branding consistently (FR-013, SC-008)
+**Checkpoint**: Multiple panels work independently, state persists within session, stop functionality works (FR-007, FR-009, SC-004)
 
 ---
 
-## Phase 7: Polish & Cross-Cutting Concerns
+## Phase 6: Branding & Documentation (Priority: P2)
 
-**Purpose**: Improvements that affect multiple user stories
+**Goal**: Ensure "Open Chat" branding is consistent and documentation is complete
 
-- [ ] T081 [P] Run through quickstart.md validation (all 5 steps + verification tests)
-- [ ] T082 [P] Update AGENTS.md with accurate setup instructions if needed
-- [ ] T083 [P] Add console logging for session operations (create, switch, close, persist, restore)
-- [ ] T084 Test edge case: rapid tab switching during active streaming response
-- [ ] T085 Test edge case: webview crash and recovery (verify extension backup restores sessions)
-- [ ] T086 Test edge case: corrupted state recovery (getState returns invalid data)
-- [ ] T087 [P] Performance profiling to ensure extension activation <2 seconds (SC-002 from plan.md context)
-- [ ] T088 Code review for memory leaks in session management
-- [ ] T089 Verify all success criteria from spec.md are met (SC-001 through SC-009)
+**Independent Test**: Check Extensions panel, command palette, and webview UI for "Open Chat" branding
+
+### Implementation for Branding
+
+- [ ] T063 [P] Verify displayName is "Open Chat" in package.json
+- [ ] T064 [P] Verify extension description is clear and accurate in package.json
+- [ ] T065 [P] Verify command title is "Open Chat: New Chat" in package.json
+- [ ] T066 Add extension icon (create icon.png or use default)
+- [ ] T067 Add README.md with installation and usage instructions
+- [ ] T068 Verify branding appears correctly in Extensions panel
+- [ ] T069 Verify command shows correctly in command palette
+
+**Checkpoint**: Extension displays "Open Chat" branding consistently, documentation complete
+
+---
+
+## Phase 7: Polish & Testing
+
+**Purpose**: Final testing, edge cases, and performance validation
+
+- [ ] T070 [P] Run through quickstart.md validation (all setup steps + verification tests)
+- [ ] T071 [P] Update AGENTS.md with accurate architecture description if needed
+- [ ] T072 [P] Add console logging for panel operations (create, message, stream, dispose)
+- [ ] T073 Test edge case: rapid panel creation (create 10 panels quickly, verify all work)
+- [ ] T074 Test edge case: streaming during panel close (close panel mid-stream, verify cleanup)
+- [ ] T075 Test edge case: corrupted state recovery (webview getState returns invalid data)
+- [ ] T076 Test edge case: CCR endpoint unreachable (verify error message displays in webview)
+- [ ] T077 [P] Performance profiling to ensure extension activation <2 seconds
+- [ ] T078 Memory profiling with 5+ concurrent panels (verify reasonable usage)
+- [ ] T079 Verify all success criteria from spec.md are met
 
 ---
 
@@ -230,144 +213,107 @@ Per data-model.md ChatSession.title field
 
 - **Setup (Phase 1)**: No dependencies - can start immediately
 - **Foundational (Phase 2)**: Depends on Setup completion - defines core types
-- **Extension Backend (Phase 2.5)**: Depends on Foundational - BLOCKS User Story 3 (internal tabs)
-- **User Stories (Phase 3-6)**: Dependencies vary by story
-  - US1 (Phase 3): Depends on Foundational - provides working extension (MUST complete first)
-  - US2 (Phase 4): Depends on US1 + Phase 2.5 - needs running extension and message protocol
-  - US3 (Phase 5): Depends on US1 + Phase 2.5 - webview needs extension message handlers
-  - US4 (Phase 6): Depends on US1 - can run anytime after extension works
-- **Polish (Phase 7)**: Depends on desired user stories being complete
+- **Core Extension (Phase 2.5)**: Depends on Foundational - implements ChatPanelManager and CCR streaming
+- **Run Extension (Phase 3)**: Depends on Phase 2.5 - validates working extension
+- **Webview UI (Phase 4)**: Depends on Phase 2.5 - needs extension backend for message passing
+- **Multi-Panel Features (Phase 5)**: Depends on Phase 3 + Phase 4 - enhances working chat UI
+- **Branding (Phase 6)**: Depends on Phase 3 - can run anytime after extension works
+- **Polish (Phase 7)**: Depends on all desired features being complete
 
 ### Critical Path
 
-1. **Phase 1 (Setup)** → **Phase 2 (Foundational)** → **Phase 2.5 (Extension Backend)** are sequential blockers
-2. **Phase 3 (US1)** MUST complete before any other user story
-3. After US1, **Phase 4 (US2)** and **Phase 5 (US3)** can run in parallel (both need Phase 2.5)
-4. **Phase 6 (US4)** can run anytime after US1
-
-### User Story Dependencies
-
-- **User Story 1 (P1)**: Depends on Phase 2 (types) - No dependencies on other stories or Phase 2.5
-- **User Story 2 (P1)**: Depends on US1 + Phase 2.5 (needs running extension + workspace storage)
-- **User Story 3 (P1)**: Depends on US1 + Phase 2.5 (webview needs message protocol handlers from extension)
-- **User Story 4 (P2)**: Depends on US1 - independent of Phase 2.5, US2, US3
+1. **Phase 1 (Setup)** → **Phase 2 (Foundational)** → **Phase 2.5 (Core Extension)** are sequential blockers
+2. **Phase 3 (Run Extension)** validates the core is working
+3. **Phase 4 (Webview UI)** can start after Phase 2.5
+4. **Phase 5 (Multi-Panel)** needs Phase 3 + Phase 4 complete
+5. **Phase 6 (Branding)** and **Phase 7 (Polish)** can run anytime after Phase 3
 
 ### Within Each Phase
 
-- **Phase 1**: T002-T007 can run in parallel (file copying)
-- **Phase 2**: T010-T012 can run in parallel (type definitions)
+- **Phase 1**: T002-T008 can run in parallel (directory/file creation)
+- **Phase 2**: T011-T013 can run in parallel (type definitions)
 - **Phase 2.5**:
-  - T013-T015 sequential (analysis tasks)
-  - T016-T017 can run in parallel (constants, different files)
-  - T018-T023 sequential (message handlers depend on T016-T017)
-  - T024-T028 sequential (persistence layer)
-  - T029-T030 can run in parallel (error handlers, different scenarios)
-  - T031-T032 sequential (recovery logic)
-  - T033-T034 sequential (title generation)
-- **Phase 3 (US1)**: Sequential execution (setup verification tasks)
-- **Phase 4 (US2)**: Sequential (storage implementation before testing)
-- **Phase 5 (US3)**:
-  - T049-T050 can run in parallel (SessionManager class + tab bar UI, different files)
-  - T051-T060 sequential (SessionManager methods and UI interactions)
-  - T061-T063 can run in parallel (hook + CSS, different files)
-  - T064-T066 sequential (message display and error handling)
-  - T067-T071 sequential (testing tasks)
-- **Phase 6 (US4)**: T072-T076 can run in parallel (package.json updates), T077-T080 sequential
-- **Phase 7**: T081-T083 can run in parallel (docs + logging), T084-T089 sequential (testing)
+  - T014-T019 sequential (ChatPanelManager implementation)
+  - T020-T022 can run in parallel after T019 (message passing, different concerns)
+  - T023-T031 sequential (CCR streaming implementation)
+  - T032-T035 sequential (extension entry point)
+- **Phase 3**: Sequential execution (setup verification tasks)
+- **Phase 4**: T042-T043 can run in parallel (HTML + CSS), rest sequential
+- **Phase 5**: T053-T054 can run in parallel, rest sequential
+- **Phase 6**: T063-T065 can run in parallel (package.json checks), rest sequential
+- **Phase 7**: T070-T072 can run in parallel (docs + logging), T073-T079 sequential (testing)
 
 ### Parallel Opportunities
 
-- **Setup**: 6 parallel tasks (T002-T007: file copying)
-- **Foundational**: 3 parallel tasks (T010-T012: type definitions)
-- **Extension Backend**:
-  - 2 parallel tasks (T016-T017: message constants)
-  - 2 parallel tasks (T029-T030: error handlers)
-- **US3 Implementation**:
-  - 2 parallel tasks (T049-T050: SessionManager + tab bar)
-  - 3 parallel tasks (T061-T063: hook + CSS)
-- **US4 Branding**: 5 parallel tasks (T072-T076: package.json)
-- **Polish**: 3 parallel tasks (T081-T083: docs + logging)
-- **Cross-story**: After Phase 1-2.5 and US1 complete, US2 and US3 can run in parallel (different concerns)
-
----
-
-## Parallel Example: User Story 3 (Internal Tabs)
-
-```bash
-# Launch these tasks together (different files):
-Task T049: "Create SessionManager class in src/webview/session-manager.ts"
-Task T050: "Add tab bar component to src/webview/conversation-history.tsx"
-
-# Later, launch these together (different files):
-Task T061: "Update useConversationHistory hook in src/webview/hooks/useConversationHistory.ts"
-Task T062: "Add CSS styles for tab bar in src/webview/styles/conversation-history.module.css"
-```
+- **Setup**: 7 parallel tasks (T002-T008: scaffolding)
+- **Foundational**: 3 parallel tasks (T011-T013: type definitions)
+- **Core Extension**: 2 parallel tasks (T020-T022: message passing)
+- **Webview UI**: 2 parallel tasks (T042-T043: HTML + CSS)
+- **Multi-Panel**: 2 parallel tasks (T053-T054: titles + counter)
+- **Branding**: 3 parallel tasks (T063-T065: package.json)
+- **Polish**: 3 parallel tasks (T070-T072: docs + logging)
 
 ---
 
 ## Implementation Strategy
 
-### MVP First (User Story 1 Only)
+### MVP First (Core Chat Working)
 
-1. Complete Phase 1: Setup (T001-T009)
-2. Complete Phase 2: Foundational (T010-T012)
-3. **SKIP Phase 2.5** for MVP (extension backend not needed for basic extension launch)
-4. Complete Phase 3: User Story 1 (T035-T039)
-5. **STOP and VALIDATE**: Extension runs, hot reload works, chat sidebar visible
-6. Demo working extension before adding multi-instance or tabs
+1. Complete Phase 1: Setup (T001-T010)
+2. Complete Phase 2: Foundational (T011-T013)
+3. Complete Phase 2.5: Core Extension (T014-T035)
+4. Complete Phase 3: Run Extension (T036-T041)
+5. **STOP and VALIDATE**: Extension runs, panels open as editor tabs, command works
+6. Demo working extension before adding UI
 
 ### Incremental Delivery
 
-1. **Setup + Foundational + US1** → MVP ready (Phase 1-2, Phase 3) - Working extension
-2. **Add Extension Backend** → Foundation for tabs (Phase 2.5)
-3. **Add User Story 2** → Test independently → **Deploy/Demo** - Multi-instance support
-4. **Add User Story 3** → Test independently → **Deploy/Demo** - Internal tabs (depends on Phase 2.5)
-5. **Add User Story 4** → Test independently → **Deploy/Demo** - Rebranded
-6. Each story adds value without breaking previous stories
+1. **Setup + Foundational + Core Extension + Run** → MVP ready (Phase 1-3) - Panels open, no UI
+2. **Add Webview UI** → Working chat (Phase 4) - Messages send/receive, streaming works
+3. **Add Multi-Panel Features** → Enhanced experience (Phase 5) - Titles, persistence, stop
+4. **Add Branding** → Polish (Phase 6) - Icon, README, branding
+5. **Add Polish** → Production ready (Phase 7) - Edge cases, performance testing
 
 ### Parallel Team Strategy
 
 With multiple developers:
 
 1. Team completes Setup + Foundational together (Phase 1-2)
-2. Single developer completes User Story 1 (must be sequential)
-3. Single developer implements Extension Backend (Phase 2.5)
-4. Once US1 + Phase 2.5 are done:
-   - Developer A: User Story 2 (multi-instance storage)
-   - Developer B: User Story 3 (internal tabs)
-   - Developer C: User Story 4 (rebranding)
-5. Stories complete and integrate independently
+2. Single developer completes Core Extension (Phase 2.5) - must be sequential
+3. Single developer validates with Run Extension (Phase 3)
+4. Once Phase 2.5 complete:
+   - Developer A: Webview UI (Phase 4)
+   - Developer B: Can start on documentation (Phase 6 partially)
+5. After Phase 4 complete, Phase 5-7 can proceed
 
 ---
 
 ## Task Summary
 
-**Total Tasks**: 89
-- Phase 1 (Setup): 9 tasks
+**Total Tasks**: 79
+- Phase 1 (Setup): 10 tasks
 - Phase 2 (Foundational): 3 tasks
-- **Phase 2.5 (Extension Backend)**: 22 tasks *(NEW - addresses message protocol and persistence gaps)*
-- Phase 3 (US1 - Run Extension): 5 tasks
-- Phase 4 (US2 - Multi-Instance): 9 tasks
-- Phase 5 (US3 - Internal Tabs): 23 tasks *(expanded with confirmation dialogs, error handling, titles)*
-- Phase 6 (US4 - Rebrand): 9 tasks
-- Phase 7 (Polish): 9 tasks
+- **Phase 2.5 (Core Extension)**: 22 tasks *(ChatPanelManager, message passing, CCR streaming)*
+- Phase 3 (Run Extension): 6 tasks
+- Phase 4 (Webview UI): 11 tasks
+- Phase 5 (Multi-Panel Features): 10 tasks
+- Phase 6 (Branding): 7 tasks
+- Phase 7 (Polish): 10 tasks
 
-**Parallel Opportunities**: 21 tasks can run in parallel (marked with [P])
+**Parallel Opportunities**: 20 tasks can run in parallel (marked with [P])
 
-**MVP Scope**: 17 tasks (Phase 1-2 + US1, skip Phase 2.5 for MVP)
+**MVP Scope**: 41 tasks (Phase 1-3) - Extension runs, panels open, basic architecture validated
 
-**Full Feature Scope**: All 89 tasks for complete multi-instance, multi-tab chat extension
+**Full Feature Scope**: All 79 tasks for complete multi-panel chat extension with CCR integration
 
 ---
 
 ## Notes
 
 - [P] tasks = different files, no dependencies
-- [Story] label maps task to specific user story for traceability
-- Each user story should be independently completable and testable
+- Each phase should be independently completable and testable
 - Commit after each task or logical group
-- Stop at any checkpoint to validate story independently
-- **Phase 2.5 is critical** for US2 and US3 (extension backend message protocol)
-- MVP can skip Phase 2.5 to validate basic extension faster (just Phase 1-2-3)
-- US2 and US3 both depend on Phase 2.5 but can run in parallel after US1 + Phase 2.5
-- No formal test tasks included (not requested in spec, though validation tasks exist)
+- Stop at any checkpoint to validate phase independently
+- **Phase 2.5 is critical** - implements core multi-panel architecture
+- Phases 4-5 build UI and features on top of Phase 2.5 foundation
+- Testing tasks integrated throughout (not separate test phase)

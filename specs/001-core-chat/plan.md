@@ -1,49 +1,50 @@
 # Implementation Plan: Core Chat Setup
 
-**Branch**: `main` | **Date**: 2026-01-04 | **Spec**: [spec.md](spec.md)
+**Branch**: `main` | **Date**: 2026-01-05 | **Spec**: [spec.md](spec.md)
 **Input**: Feature specification from `/specs/001-core-chat/spec.md`
 
 **Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
 
-Fork Twinny (MIT-licensed VS Code chat extension, ~6k LOC) to create Chat Flow — a multi-instance, multi-tab chat interface with:
+Build open-chat — a clean WebviewPanel-based VS Code extension for multi-instance chat with Claude Code Router:
 
-1. **Multi-instance support**: Independent chat sessions per VS Code window using file-based workspace storage
-2. **Internal tabs**: 5+ concurrent chat sessions within single sidebar using WebviewViewProvider with HTML/CSS/JS tab UI
-3. **Architecture**: Sidebar-based (NOT editor panels) to preserve containment and leverage existing Twinny structure
-4. **Memory efficiency**: ~200MB for 5 sessions vs ~500MB+ with editor panels
+1. **Multi-instance support**: Independent chat sessions per VS Code window, each chat opens as a separate editor tab
+2. **WebviewPanel architecture**: Concurrent chat panels using `window.createWebviewPanel` (editor tabs, not sidebar)
+3. **Vanilla JavaScript**: Minimal bundle size (~5-15KB vs ~150KB with React), simple esbuild configuration
+4. **Panel manager pattern**: ~50-line ChatPanelManager class tracking panels in a Map for message routing
+5. **CCR streaming**: Native Node.js fetch with SSE parsing (~50 lines)
 
-Technical approach follows Continue.dev/Cody pattern for session management layer (~200-400 lines) on top of Twinny's existing WebviewViewProvider infrastructure.
+Technical approach follows microsoft/vscode-extension-samples/webview-sample patterns. Total implementation: ~300-400 LOC, 4-6 hours of AI agent time.
 
 ## Technical Context
 
 **Language/Version**: TypeScript (target: ES2020), Node.js 18+
 **Primary Dependencies**:
   - VS Code Extension API (`vscode` module)
-  - Twinny codebase (~6k LOC, forked)
-  - React (webview UI)
-  - Tiptap (rich text editor in Twinny)
+  - esbuild (bundler)
+  - No UI framework (Vanilla JavaScript in webview)
 
-**Storage**: File-based workspace-specific storage (VS Code's `globalState` + workspace directories)
-**Testing**: Mocha + VS Code Extension Test Runner (Twinny's existing setup)
-**Target Platform**: VS Code 1.84+ (Twinny requirement)
-**Project Type**: Single VS Code extension (forked from Twinny)
+**Storage**: VS Code's `getState()/setState()` API in webview for session persistence (lower memory than `retainContextWhenHidden: true`)
+**Testing**: Mocha + VS Code Extension Test Runner (standard VS Code extension pattern)
+**Target Platform**: VS Code 1.84+
+**Project Type**: Clean WebviewPanel-based extension (built from microsoft/vscode-extension-samples/webview-sample pattern)
 **Performance Goals**:
-  - Tab switching: <200ms response time
+  - Panel creation: Instant (<100ms)
   - Extension activation: <2 seconds
   - Hot reload: <5 seconds during development
+  - Bundle size: ~5-15KB application code
 
 **Constraints**:
-  - Memory: <250MB for 5 concurrent sessions
-  - Sidebar width: Limited horizontal space for tab UI
-  - WebviewViewProvider: Singleton per viewType (can't create multiple instances)
+  - Memory: Minimal (no framework overhead, direct DOM manipulation)
+  - WebviewPanel: Each panel is independent (no singleton limitation)
+  - Sandboxing: Webviews cannot make HTTP requests to local endpoints (use extension host → fetch → CCR)
 
 **Scale/Scope**:
-  - Support 5+ concurrent chat sessions per window
+  - Support unlimited concurrent chat panels (each as editor tab)
   - Support 4+ independent VS Code windows simultaneously
-  - Maintain conversation history across restarts
-  - ~200-400 lines of session management code added to Twinny base
+  - Simple chat UI: message list + input + send button (~100-150 lines of DOM manipulation)
+  - Total implementation: ~300-400 lines of TypeScript/JavaScript
 
 ## Constitution Check
 
@@ -65,10 +66,10 @@ Technical approach follows Continue.dev/Cody pattern for session management laye
 - ✅ **PASS**: Research stored in proper location (docs/research/)
 
 ### Principle VI: Simplicity Over Complexity
-- ✅ **PASS**: Forking existing codebase (Twinny) instead of clean-room build
-- ✅ **PASS**: Using sidebar architecture (simpler than editor panels for MVP)
-- ✅ **PASS**: Internal tabs (~200-400 lines) vs full rewrite
-- ⚠️ **REVIEW**: Adding multi-instance + internal tabs in single feature (complex scope)
+- ✅ **PASS**: Vanilla JavaScript (no framework overhead) for simple chat UI
+- ✅ **PASS**: Direct DOM manipulation (~100-150 lines) vs React boilerplate (~200-400 lines)
+- ✅ **PASS**: Single esbuild config vs framework build complexity
+- ✅ **PASS**: Total ~300-400 LOC vs modifying ~6k LOC Twinny codebase
 
 ### Pre-Phase 0 Status: ✅ PASS WITH REVIEW
 - All unknowns marked for Phase 0 research
@@ -98,41 +99,32 @@ specs/[###-feature]/
 ### Source Code (repository root)
 
 ```text
-src/                      # Twinny source (forked, will be copied from temp-twinny/)
-├── extension/           # Extension backend
-│   ├── providers/       # Webview providers (sidebar, panel)
-│   ├── conversation-history.ts  # MODIFY: Add session management
-│   ├── session-manager.ts       # Simple key-value store (already exists)
-│   └── chat.ts          # Chat service
-├── webview/             # Webview frontend (React)
-│   ├── conversation-history.tsx # MODIFY: Add tab UI
-│   ├── chat.tsx         # Main chat component
-│   ├── hooks/
-│   │   └── useConversationHistory.ts  # MODIFY: Multi-session state
-│   └── styles/
-│       └── conversation-history.module.css  # ADD: Tab styles
-└── common/              # Shared types and constants
-    ├── types.ts         # ADD: ChatSession, SessionManager types
-    └── constants.ts
+src/
+├── extension.ts         # Extension entry point (activation, commands, panel manager)
+├── panel-manager.ts     # ChatPanelManager class (~50 lines)
+├── ccr-stream.ts        # CCR streaming integration (~50 lines)
+└── types.ts             # TypeScript interfaces (ChatPanel, etc.)
 
-tests/                   # Twinny's existing test structure (Mocha + Extension Test Runner)
+media/
+└── webview.js           # Webview UI (Vanilla JS, ~100-150 lines)
+
+tests/                   # Mocha + VS Code Extension Test Runner
 ├── runTest.ts           # Test runner configuration
 └── suite/               # Test suites
 
-temp-twinny/             # Cloned Twinny source (temporary, for reference)
-└── [Full Twinny repository clone]
+package.json             # Extension manifest and dependencies
+tsconfig.json            # TypeScript configuration
+esbuild.config.js        # Build configuration (two entry points: extension.ts, webview.js)
 ```
 
-**Structure Decision**: Fork Twinny's existing structure (VS Code extension pattern). Key modifications:
-1. Add session management layer to `conversation-history.ts`
-2. Add tab UI to `conversation-history.tsx`
-3. Add ChatSession/SessionManager types to `common/types.ts`
-4. Minimal changes to leverage existing architecture
+**Structure Decision**: Clean build from microsoft/vscode-extension-samples/webview-sample pattern. Key components:
+1. `extension.ts` - Activation, command registration, panel creation
+2. `panel-manager.ts` - Multi-instance panel tracking with Map
+3. `ccr-stream.ts` - SSE streaming from CCR endpoint
+4. `webview.js` - Direct DOM manipulation for chat UI
 
 ## Complexity Tracking
 
 > **Fill ONLY if Constitution Check has violations that must be justified**
 
-| Violation | Why Needed | Simpler Alternative Rejected Because |
-|-----------|------------|-------------------------------------|
-| Multi-instance + internal tabs in one feature | Both are core requirements for Chat Flow to differentiate from Twinny | Splitting into 2 features would require implementing twice (once without tabs, then refactoring). Combined approach leverages shared session state architecture. |
+No violations. All constitution checks passed.

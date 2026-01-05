@@ -3,7 +3,7 @@
 **Feature Branch**: `002-ccr-integration`
 **Created**: 2026-01-03
 **Status**: Draft
-**Input**: User description: "Connect Chat Flow to Claude Code Router (CCR) for multi-LLM chat access with streaming responses and model selection"
+**Input**: User description: "Connect Open Chat to Claude Code Router (CCR) for multi-LLM chat access with streaming responses and model selection"
 
 ## User Scenarios & Testing *(mandatory)*
 
