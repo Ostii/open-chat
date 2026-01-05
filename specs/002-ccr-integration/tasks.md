@@ -45,12 +45,12 @@ Each user story phase includes independent test criteria. Test at phase boundari
 
 **Goal**: Install dependencies and prepare project structure
 
-- [ ] T001 Install ws WebSocket library: `npm install ws @types/ws`
-- [ ] T002 [P] Install uuid library for token generation: `npm install uuid @types/uuid`
-- [ ] T003 Verify TypeScript strict mode enabled in tsconfig.json
-- [ ] T004 [P] Create tests/unit/ directory structure
-- [ ] T005 [P] Create tests/integration/ directory structure
-- [ ] T006 Update package.json with test scripts if needed
+- [X] T001 Install ws WebSocket library: `npm install ws @types/ws`
+- [X] T002 [P] Install uuid library for token generation: `npm install uuid @types/uuid`
+- [X] T003 Verify TypeScript strict mode enabled in tsconfig.json
+- [X] T004 [P] Create tests/unit/ directory structure
+- [X] T005 [P] Create tests/integration/ directory structure
+- [X] T006 Update package.json with test scripts if needed
 
 **Phase 1 Complete**: Dependencies installed, project structure ready
 
@@ -64,27 +64,27 @@ Each user story phase includes independent test criteria. Test at phase boundari
 
 ### Type Definitions
 
-- [ ] T007 Add SessionStatus enum to src/types.ts (INITIALIZING, WAITING_CONNECTION, CONNECTED, DISCONNECTED, ERROR, DISPOSED)
-- [ ] T008 Add SessionErrorCode enum to src/types.ts (COMMAND_NOT_FOUND, SPAWN_FAILED, PORT_ALLOCATION_FAILED, etc.)
-- [ ] T009 Add ClaudeCodeSession interface to src/types.ts (sessionId, panelId, claudeProcess, wsServer, wsConnection, port, authToken, status, errorMessage)
-- [ ] T010 Add LockFile interface to src/types.ts (pid, workspaceFolders, ideName, transport, authToken)
-- [ ] T011 Add JsonRpcMessage interfaces to src/types.ts (JsonRpcMessage, JsonRpcRequest, JsonRpcResponse, JsonRpcError, JsonRpcNotification)
-- [ ] T012 [P] Add UserMessageRequest interface to src/types.ts (method: 'user_message', params with ContentBlock[])
-- [ ] T013 [P] Add StreamChunkNotification interface to src/types.ts (method: 'stream_chunk', params with content string)
-- [ ] T014 [P] Add StreamEndNotification interface to src/types.ts (method: 'stream_end', params with messageId)
-- [ ] T015 [P] Add StopGenerationRequest interface to src/types.ts (method: 'stop_generation', empty params)
-- [ ] T016 Add SessionConfig interface to src/types.ts (ccrBaseUrl, claudeCommand, spawnTimeout, connectionTimeout, workspaceFolders, maxConcurrentSessions)
-- [ ] T017 Add SessionError interface to src/types.ts (code: SessionErrorCode, message, timestamp, retryable)
-- [ ] T018 Update ChatPanel interface in src/types.ts (add session: ClaudeCodeSession, add createdAt: number, remove agentId)
-- [ ] T019 Remove StreamMessage interface from src/types.ts (replaced by JsonRpcNotification types)
+- [X] T007 Add SessionStatus enum to src/types.ts (INITIALIZING, WAITING_CONNECTION, CONNECTED, DISCONNECTED, ERROR, DISPOSED)
+- [X] T008 Add SessionErrorCode enum to src/types.ts (COMMAND_NOT_FOUND, SPAWN_FAILED, PORT_ALLOCATION_FAILED, etc.)
+- [X] T009 Add ClaudeCodeSession interface to src/types.ts (sessionId, panelId, claudeProcess, wsServer, wsConnection, port, authToken, status, errorMessage)
+- [X] T010 Add LockFile interface to src/types.ts (pid, workspaceFolders, ideName, transport, authToken)
+- [X] T011 Add JsonRpcMessage interfaces to src/types.ts (JsonRpcMessage, JsonRpcRequest, JsonRpcResponse, JsonRpcError, JsonRpcNotification)
+- [X] T012 [P] Add UserMessageRequest interface to src/types.ts (method: 'user_message', params with ContentBlock[])
+- [X] T013 [P] Add StreamChunkNotification interface to src/types.ts (method: 'stream_chunk', params with content string)
+- [X] T014 [P] Add StreamEndNotification interface to src/types.ts (method: 'stream_end', params with messageId)
+- [X] T015 [P] Add StopGenerationRequest interface to src/types.ts (method: 'stop_generation', empty params)
+- [X] T016 Add SessionConfig interface to src/types.ts (ccrBaseUrl, claudeCommand, spawnTimeout, connectionTimeout, workspaceFolders, maxConcurrentSessions)
+- [X] T017 Add SessionError interface to src/types.ts (code: SessionErrorCode, message, timestamp, retryable)
+- [X] T018 Update ChatPanel interface in src/types.ts (add session: ClaudeCodeSession, add createdAt: number, remove agentId)
+- [X] T019 Remove StreamMessage interface from src/types.ts (replaced by JsonRpcNotification types)
 
 ### Lock File Utilities
 
-- [ ] T020 Create LockFileManager class skeleton in src/claude-session.ts with writeLockFile, readLockFile, deleteLockFile, cleanupStaleLockFiles methods
-- [ ] T021 Implement writeLockFile method in src/claude-session.ts (create ~/.claude/ide/[port].lock with JSON structure)
-- [ ] T022 Implement readLockFile method in src/claude-session.ts (parse and validate lock file JSON)
-- [ ] T023 Implement deleteLockFile method in src/claude-session.ts (remove lock file, handle errors gracefully)
-- [ ] T024 Implement cleanupStaleLockFiles method in src/claude-session.ts (scan ~/.claude/ide/, remove files with dead PIDs)
+- [X] T020 Create LockFileManager class skeleton in src/claude-session.ts with writeLockFile, readLockFile, deleteLockFile, cleanupStaleLockFiles methods
+- [X] T021 Implement writeLockFile method in src/claude-session.ts (create ~/.claude/ide/[port].lock with JSON structure)
+- [X] T022 Implement readLockFile method in src/claude-session.ts (parse and validate lock file JSON)
+- [X] T023 Implement deleteLockFile method in src/claude-session.ts (remove lock file, handle errors gracefully)
+- [X] T024 Implement cleanupStaleLockFiles method in src/claude-session.ts (scan ~/.claude/ide/, remove files with dead PIDs)
 
 **Phase 2 Complete**: All types defined, lock file utilities ready
 
@@ -112,40 +112,40 @@ T012, T013, T014, T015  # All add independent message type interfaces
 
 ### WebSocket Server Creation
 
-- [ ] T025 [US5] Create ClaudeCodeSession class constructor in src/claude-session.ts (initialize sessionId, panelId, status=INITIALIZING)
-- [ ] T026 [US5] Implement createWebSocketServer method in src/claude-session.ts (create http.Server, create WebSocket.Server with noServer:true)
-- [ ] T027 [US5] Implement port allocation logic in createWebSocketServer (server.listen(0) for OS-assigned port)
-- [ ] T028 [US5] Implement WebSocket upgrade handler in src/claude-session.ts (validate x-claude-code-ide-authorization header)
-- [ ] T029 [US5] Generate authToken (UUID v4) in ClaudeCodeSession constructor
-- [ ] T030 [US5] Update status to WAITING_CONNECTION after WebSocket server starts
+- [X] T025 [US5] Create ClaudeCodeSession class constructor in src/claude-session.ts (initialize sessionId, panelId, status=INITIALIZING)
+- [X] T026 [US5] Implement createWebSocketServer method in src/claude-session.ts (create http.Server, create WebSocket.Server with noServer:true)
+- [X] T027 [US5] Implement port allocation logic in createWebSocketServer (server.listen(0) for OS-assigned port)
+- [X] T028 [US5] Implement WebSocket upgrade handler in src/claude-session.ts (validate x-claude-code-ide-authorization header)
+- [X] T029 [US5] Generate authToken (UUID v4) in ClaudeCodeSession constructor
+- [X] T030 [US5] Update status to WAITING_CONNECTION after WebSocket server starts
 
 ### Process Spawning
 
-- [ ] T031 [US5] Implement spawnClaudeProcess method in src/claude-session.ts (spawn 'ccr code' or 'claude' with child_process.spawn)
-- [ ] T032 [US5] Add environment variables to spawn (CLAUDE_CODE_SSE_PORT, ENABLE_IDE_INTEGRATION, ANTHROPIC_BASE_URL)
-- [ ] T033 [US5] Detect claude command availability in src/claude-session.ts (check 'ccr code' first, fallback to 'claude')
-- [ ] T034 [US5] Handle process 'error' event in src/claude-session.ts (set status=ERROR, emit error with COMMAND_NOT_FOUND or SPAWN_FAILED)
-- [ ] T035 [US5] Handle process 'exit' event in src/claude-session.ts (set processExitCode, handle unexpected exits)
+- [X] T031 [US5] Implement spawnClaudeProcess method in src/claude-session.ts (spawn 'ccr code' or 'claude' with child_process.spawn)
+- [X] T032 [US5] Add environment variables to spawn (CLAUDE_CODE_SSE_PORT, ENABLE_IDE_INTEGRATION, ANTHROPIC_BASE_URL)
+- [X] T033 [US5] Detect claude command availability in src/claude-session.ts (check 'ccr code' first, fallback to 'claude')
+- [X] T034 [US5] Handle process 'error' event in src/claude-session.ts (set status=ERROR, emit error with COMMAND_NOT_FOUND or SPAWN_FAILED)
+- [X] T035 [US5] Handle process 'exit' event in src/claude-session.ts (set processExitCode, handle unexpected exits)
 
 ### Connection Establishment
 
-- [ ] T036 [US5] Implement waitForConnection method in src/claude-session.ts (wait for WebSocket 'connection' event with timeout)
-- [ ] T037 [US5] Validate authToken on WebSocket connection in src/claude-session.ts (compare header to stored token)
-- [ ] T038 [US5] Update status to CONNECTED after successful WebSocket handshake
-- [ ] T039 [US5] Handle connection timeout in waitForConnection (set status=ERROR with CONNECTION_TIMEOUT after 5s)
+- [X] T036 [US5] Implement waitForConnection method in src/claude-session.ts (wait for WebSocket 'connection' event with timeout)
+- [X] T037 [US5] Validate authToken on WebSocket connection in src/claude-session.ts (compare header to stored token)
+- [X] T038 [US5] Update status to CONNECTED after successful WebSocket handshake
+- [X] T039 [US5] Handle connection timeout in waitForConnection (set status=ERROR with CONNECTION_TIMEOUT after 5s)
 
 ### Cleanup & Disposal
 
-- [ ] T040 [US5] Implement dispose method in src/claude-session.ts (terminate process, close WebSocket, delete lock file, set status=DISPOSED)
-- [ ] T041 [US5] Implement graceful process termination in dispose (send SIGTERM, wait 5s, then SIGKILL if needed)
-- [ ] T042 [US5] Close WebSocket server in dispose (call server.close(), close active connections)
-- [ ] T043 [US5] Call deleteLockFile in dispose method
-- [ ] T044 [US5] Handle disposal errors gracefully (log but don't throw, always transition to DISPOSED status)
+- [X] T040 [US5] Implement dispose method in src/claude-session.ts (terminate process, close WebSocket, delete lock file, set status=DISPOSED)
+- [X] T041 [US5] Implement graceful process termination in dispose (send SIGTERM, wait 5s, then SIGKILL if needed)
+- [X] T042 [US5] Close WebSocket server in dispose (call server.close(), close active connections)
+- [X] T043 [US5] Call deleteLockFile in dispose method
+- [X] T044 [US5] Handle disposal errors gracefully (log but don't throw, always transition to DISPOSED status)
 
 ### Integration
 
-- [ ] T045 [US5] Implement start() method in src/claude-session.ts (orchestrates: createWebSocketServer → writeLockFile → spawnClaudeProcess → waitForConnection)
-- [ ] T046 [US5] Add error state tracking in ClaudeCodeSession (store SessionError when operations fail)
+- [X] T045 [US5] Implement start() method in src/claude-session.ts (orchestrates: createWebSocketServer → writeLockFile → spawnClaudeProcess → waitForConnection)
+- [X] T046 [US5] Add error state tracking in ClaudeCodeSession (store SessionError when operations fail)
 
 **User Story 5 Complete**: Process lifecycle fully managed
 
@@ -175,27 +175,27 @@ T031, T032, T033, T034, T035  # Process spawning tasks (independent of connectio
 
 ### JSON-RPC Message Handling
 
-- [ ] T047 [P] [US4] Implement sendMessage method in src/claude-session.ts (construct UserMessageRequest, send via WebSocket)
-- [ ] T048 [P] [US4] Implement JSON-RPC message serialization in src/claude-session.ts (JSON.stringify with validation)
-- [ ] T049 [US4] Implement WebSocket message receiver in src/claude-session.ts (listen to 'message' event, parse JSON)
-- [ ] T050 [US4] Add JSON-RPC message validation in receiver (check jsonrpc: '2.0', handle malformed messages)
+- [X] T047 [P] [US4] Implement sendMessage method in src/claude-session.ts (construct UserMessageRequest, send via WebSocket)
+- [X] T048 [P] [US4] Implement JSON-RPC message serialization in src/claude-session.ts (JSON.stringify with validation)
+- [X] T049 [US4] Implement WebSocket message receiver in src/claude-session.ts (listen to 'message' event, parse JSON)
+- [X] T050 [US4] Add JSON-RPC message validation in receiver (check jsonrpc: '2.0', handle malformed messages)
 
 ### Stream Processing
 
-- [ ] T051 [US4] Implement handleStreamChunk method in src/claude-session.ts (extract content from stream_chunk notification)
-- [ ] T052 [US4] Implement handleStreamEnd method in src/claude-session.ts (process stream_end notification)
-- [ ] T053 [US4] Route stream chunks to webview in src/claude-session.ts (call webview.postMessage with chunk content)
-- [ ] T054 [US4] Track streaming state in ClaudeCodeSession (isStreaming boolean flag)
+- [X] T051 [US4] Implement handleStreamChunk method in src/claude-session.ts (extract content from stream_chunk notification)
+- [X] T052 [US4] Implement handleStreamEnd method in src/claude-session.ts (process stream_end notification)
+- [X] T053 [US4] Route stream chunks to webview in src/claude-session.ts (call webview.postMessage with chunk content)
+- [X] T054 [US4] Track streaming state in ClaudeCodeSession (isStreaming boolean flag)
 
 ### Stop Generation
 
-- [ ] T055 [P] [US4] Implement stop method in src/claude-session.ts (send StopGenerationRequest via WebSocket)
-- [ ] T056 [P] [US4] Handle stop_generation response in message receiver
+- [X] T055 [P] [US4] Implement stop method in src/claude-session.ts (send StopGenerationRequest via WebSocket)
+- [X] T056 [P] [US4] Handle stop_generation response in message receiver
 
 ### Webview Integration
 
-- [ ] T057 [US4] Update webview message handler in src/panel-manager.ts (handle 'send-message' and 'stop-generation' commands from webview)
-- [ ] T058 [US4] Verify media/webview.js handles streaming display correctly (no changes needed per plan)
+- [X] T057 [US4] Update webview message handler in src/panel-manager.ts (handle 'send-message' and 'stop-generation' commands from webview)
+- [X] T058 [US4] Verify media/webview.js handles streaming display correctly (no changes needed per plan)
 
 **User Story 4 Complete**: Streaming responses working end-to-end
 

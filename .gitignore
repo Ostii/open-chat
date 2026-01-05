@@ -1,5 +1,28 @@
+# Build output
 out
+dist
+build
+
+# Dependencies
 node_modules
+
+# VS Code
 .vscode-test
+.vscode/
+
+# Package files
 *.vsix
+
+# Logs
+*.log
+
+# Environment
+.env*
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp

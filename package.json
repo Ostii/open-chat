@@ -71,14 +71,20 @@
     "test": "node ./out/test/runTest.js"
   },
   "devDependencies": {
-    "@types/node": "^20.x",
-    "@types/vscode": "^1.84.0",
     "@types/mocha": "^10.0.6",
+    "@types/node": "^20.x",
+    "@types/uuid": "^10.0.0",
+    "@types/vscode": "^1.84.0",
+    "@types/ws": "^8.18.1",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
     "@vscode/test-electron": "^2.3.9",
     "eslint": "^8.56.0",
-    "@typescript-eslint/parser": "^6.19.0",
-    "@typescript-eslint/eslint-plugin": "^6.19.0",
-    "typescript": "^5.3.3",
-    "mocha": "^10.2.0"
+    "mocha": "^10.2.0",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "uuid": "^13.0.0",
+    "ws": "^8.18.3"
   }
 }
