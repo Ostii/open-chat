@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(~/.local/bin/print-melbourne-timestamp:*)",
+      "Bash(ls:*)",
+      "Skill(create-prompt)",
+      "Skill(create-prompt:*)",
+      "Skill(review-prompt)",
+      "Skill(review-prompt:*)",
+      "Skill(speckit.plan)",
+      "Skill(speckit.plan:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(.specify/scripts/bash/setup-plan.sh:*)",
+      "Bash(.specify/scripts/bash/update-agent-context.sh:*)",
+      "Skill(speckit.tasks)",
+      "Skill(speckit.tasks:*)",
+      "Bash(.specify/scripts/bash/check-prerequisites.sh:*)",
+      "Bash(npm install)",
+      "Bash(npm install:*)",
+      "Bash(npm run watch:*)",
+      "Bash(cat:*)",
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(npm run build:*)",
+      "Bash(echo $GEMINI_API_KEY)",
+      "Bash(lsof:*)",
+      "Bash(ccr config:*)",
+      "Bash(~/.env)",
+      "Bash(curl:*)",
+      "Bash(npm run auth:*)",
+      "Bash(xargs kill:*)",
+      "Bash(ccr restart:*)",
+      "Skill(speckit.specify)",
+      "Skill(speckit.specify:*)",
+      "Skill(gc)",
+      "Skill(gc:*)",
+      "Bash(git add:*)"
+    ]
+  }
+}
