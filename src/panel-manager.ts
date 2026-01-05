@@ -28,10 +28,7 @@ export class ChatPanelManager {
         );
 
         // Set panel icon
-        panel.iconPath = {
-            light: vscode.Uri.parse('data:image/svg+xml;base64,' + Buffer.from('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" stroke="#7e183c" stroke-width="1.5" fill="none"/><circle cx="5" cy="7" r="1" fill="#7e183c"/><circle cx="11" cy="7" r="1" fill="#7e183c"/><path d="M5 10 Q8 12 11 10" stroke="#7e183c" stroke-width="1.5" fill="none"/></svg>').toString('base64')),
-            dark: vscode.Uri.parse('data:image/svg+xml;base64,' + Buffer.from('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" stroke="#ff6b9d" stroke-width="1.5" fill="none"/><circle cx="5" cy="7" r="1" fill="#ff6b9d"/><circle cx="11" cy="7" r="1" fill="#ff6b9d"/><path d="M5 10 Q8 12 11 10" stroke="#ff6b9d" stroke-width="1.5" fill="none"/></svg>').toString('base64'))
-        };
+        panel.iconPath = new vscode.ThemeIcon('sparkle');
 
         const chatPanel: ChatPanel = { panel, panelId, agentId };
         this.panels.set(panelId, chatPanel);
@@ -82,10 +79,7 @@ export class ChatPanelManager {
         console.log('Reviving with panelId:', panelId, 'agentId:', agentId);
 
         // Set panel icon
-        panel.iconPath = {
-            light: vscode.Uri.parse('data:image/svg+xml;base64,' + Buffer.from('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" stroke="#7e183c" stroke-width="1.5" fill="none"/><circle cx="5" cy="7" r="1" fill="#7e183c"/><circle cx="11" cy="7" r="1" fill="#7e183c"/><path d="M5 10 Q8 12 11 10" stroke="#7e183c" stroke-width="1.5" fill="none"/></svg>').toString('base64')),
-            dark: vscode.Uri.parse('data:image/svg+xml;base64,' + Buffer.from('<svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="8" cy="8" r="6" stroke="#ff6b9d" stroke-width="1.5" fill="none"/><circle cx="5" cy="7" r="1" fill="#ff6b9d"/><circle cx="11" cy="7" r="1" fill="#ff6b9d"/><path d="M5 10 Q8 12 11 10" stroke="#ff6b9d" stroke-width="1.5" fill="none"/></svg>').toString('base64'))
-        };
+        panel.iconPath = new vscode.ThemeIcon('sparkle');
 
         const chatPanel: ChatPanel = { panel, panelId, agentId };
         this.panels.set(panelId, chatPanel);

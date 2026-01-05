@@ -44,14 +44,22 @@
         "command": "openChat.newChat",
         "title": "New Chat",
         "category": "Open Chat",
-        "icon": "$(add)"
+        "icon": "$(sparkle)"
       }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "openChat.newChat",
+          "group": "navigation"
+        }
+      ]
+    },
     "keybindings": [
       {
         "command": "openChat.newChat",
-        "key": "ctrl+shift+n",
-        "mac": "cmd+shift+n"
+        "key": "ctrl+alt+c",
+        "mac": "cmd+alt+c"
       }
     ]
   },
