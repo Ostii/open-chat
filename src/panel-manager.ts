@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import { ChatPanel } from './types';
 import { streamChatCompletion } from './ccr-stream';
+import { ClaudeCodeSession } from './claude-session';
 
 /**
  * Manages multiple chat panels
@@ -26,9 +27,6 @@ export class ChatPanelManager {
                 localResourceRoots: [vscode.Uri.joinPath(extensionUri, 'media')]
             }
         );
-
-        // Set panel icon
-        panel.iconPath = new vscode.ThemeIcon('sparkle');
 
         const chatPanel: ChatPanel = { panel, panelId, agentId };
         this.panels.set(panelId, chatPanel);
@@ -78,9 +76,6 @@ export class ChatPanelManager {
         const agentId = state?.agentId || `agent-${panelId}`;
         console.log('Reviving with panelId:', panelId, 'agentId:', agentId);
 
-        // Set panel icon
-        panel.iconPath = new vscode.ThemeIcon('sparkle');
-
         const chatPanel: ChatPanel = { panel, panelId, agentId };
         this.panels.set(panelId, chatPanel);
 
@@ -109,13 +104,36 @@ export class ChatPanelManager {
      * Handles messages from webview
      */
     private static async handleMessage(message: any, panelId: string): Promise<void> {
+        const chatPanel = this.panels.get(panelId);
+        if (!chatPanel) {
+            console.error('Panel not found:', panelId);
+            return;
+        }
+
         switch (message.command) {
             case 'chat':
-                await streamChatCompletion(message.prompt, panelId, this);
+                // If session exists (Phase 6+), use it; otherwise use legacy CCR stream
+                if (chatPanel.session) {
+                    try {
+                        chatPanel.session.sendMessage(message.prompt);
+                    } catch (error) {
+                        console.error('Failed to send message:', error);
+                        chatPanel.panel.webview.postMessage({
+                            type: 'streamError',
+                            error: error instanceof Error ? error.message : String(error)
+                        });
+                    }
+                } else {
+                    // Legacy CCR stream (Phase 1-3 compatibility)
+                    await streamChatCompletion(message.prompt, panelId, this);
+                }
                 break;
             case 'stop':
-                // TODO: Implement stop functionality
-                console.log('Stop command received');
+                if (chatPanel.session) {
+                    chatPanel.session.stop();
+                } else {
+                    console.log('Stop command received (no session)');
+                }
                 break;
             default:
                 console.log('Unknown command:', message.command);
