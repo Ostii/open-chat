@@ -1,0 +1,54 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openChat.local/schemas/stream-chunk.json",
+  "title": "Stream Chunk Notification",
+  "description": "Notification sent for each chunk of streaming response",
+  "allOf": [
+    { "$ref": "./jsonrpc-base.json" }
+  ],
+  "type": "object",
+  "required": ["jsonrpc", "method", "params"],
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "method": {
+      "const": "stream_chunk",
+      "description": "Method name for stream chunk"
+    },
+    "params": {
+      "type": "object",
+      "required": ["content"],
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "Partial response text"
+        },
+        "messageId": {
+          "type": "string",
+          "description": "ID of message being streamed (optional)"
+        }
+      }
+    }
+  },
+  "not": {
+    "required": ["id"]
+  },
+  "examples": [
+    {
+      "jsonrpc": "2.0",
+      "method": "stream_chunk",
+      "params": {
+        "content": "To create a WebSocket server",
+        "messageId": "msg-001"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "stream_chunk",
+      "params": {
+        "content": " in Node.js, use the 'ws' library..."
+      }
+    }
+  ]
+}

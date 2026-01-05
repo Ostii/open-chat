@@ -1,0 +1,50 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openChat.local/schemas/jsonrpc-base.json",
+  "title": "JSON-RPC 2.0 Base",
+  "description": "Base schema for all JSON-RPC 2.0 messages",
+  "type": "object",
+  "required": ["jsonrpc"],
+  "properties": {
+    "jsonrpc": {
+      "type": "string",
+      "const": "2.0",
+      "description": "JSON-RPC version, always 2.0"
+    },
+    "id": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "number" }
+      ],
+      "description": "Request/response identifier (omit for notifications)"
+    },
+    "method": {
+      "type": "string",
+      "description": "Method name for requests and notifications"
+    },
+    "params": {
+      "description": "Method parameters (optional)"
+    },
+    "result": {
+      "description": "Result data for successful responses"
+    },
+    "error": {
+      "type": "object",
+      "required": ["code", "message"],
+      "properties": {
+        "code": {
+          "type": "integer",
+          "description": "Error code (see JSON-RPC 2.0 spec)"
+        },
+        "message": {
+          "type": "string",
+          "description": "Human-readable error message"
+        },
+        "data": {
+          "description": "Additional error data (optional)"
+        }
+      },
+      "description": "Error object for failed responses"
+    }
+  }
+}

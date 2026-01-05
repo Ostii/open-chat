@@ -1,0 +1,87 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openChat.local/schemas/stop-generation.json",
+  "title": "Stop Generation Request/Response",
+  "description": "Request to stop current response generation",
+  "definitions": {
+    "StopGenerationRequest": {
+      "allOf": [
+        { "$ref": "./jsonrpc-base.json" }
+      ],
+      "type": "object",
+      "required": ["jsonrpc", "method", "params", "id"],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "method": {
+          "const": "stop_generation",
+          "description": "Method name for stop request"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "description": "Empty params object"
+        },
+        "id": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "number" }
+          ],
+          "description": "Unique request ID"
+        }
+      }
+    },
+    "StopGenerationResponse": {
+      "allOf": [
+        { "$ref": "./jsonrpc-base.json" }
+      ],
+      "type": "object",
+      "required": ["jsonrpc", "result", "id"],
+      "properties": {
+        "jsonrpc": {
+          "const": "2.0"
+        },
+        "result": {
+          "type": "object",
+          "required": ["stopped"],
+          "properties": {
+            "stopped": {
+              "type": "boolean",
+              "description": "Whether generation was stopped successfully"
+            },
+            "messageId": {
+              "type": "string",
+              "description": "ID of message that was stopped (optional)"
+            }
+          }
+        },
+        "id": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "number" }
+          ],
+          "description": "Matches request ID"
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "description": "Request",
+      "jsonrpc": "2.0",
+      "method": "stop_generation",
+      "params": {},
+      "id": "stop-001"
+    },
+    {
+      "description": "Response",
+      "jsonrpc": "2.0",
+      "result": {
+        "stopped": true,
+        "messageId": "msg-001"
+      },
+      "id": "stop-001"
+    }
+  ]
+}

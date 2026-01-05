@@ -1,0 +1,48 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openChat.local/schemas/stream-end.json",
+  "title": "Stream End Notification",
+  "description": "Notification sent when streaming response is complete",
+  "allOf": [
+    { "$ref": "./jsonrpc-base.json" }
+  ],
+  "type": "object",
+  "required": ["jsonrpc", "method", "params"],
+  "properties": {
+    "jsonrpc": {
+      "const": "2.0"
+    },
+    "method": {
+      "const": "stream_end",
+      "description": "Method name for stream end"
+    },
+    "params": {
+      "type": "object",
+      "required": ["messageId"],
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "description": "ID of completed message"
+        },
+        "finishReason": {
+          "type": "string",
+          "enum": ["stop", "length", "error"],
+          "description": "Why streaming ended (optional)"
+        }
+      }
+    }
+  },
+  "not": {
+    "required": ["id"]
+  },
+  "examples": [
+    {
+      "jsonrpc": "2.0",
+      "method": "stream_end",
+      "params": {
+        "messageId": "msg-001",
+        "finishReason": "stop"
+      }
+    }
+  ]
+}
