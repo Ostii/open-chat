@@ -1,0 +1,76 @@
+{
+  "name": "open-chat",
+  "displayName": "Open Chat",
+  "description": "Multi-instance chat extension with CCR integration",
+  "version": "0.0.1",
+  "publisher": "flowji",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flowji/open-chat"
+  },
+  "engines": {
+    "vscode": "^1.84.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:openChat"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "openChat",
+          "title": "Open Chat",
+          "icon": "$(comment-discussion)"
+        }
+      ]
+    },
+    "views": {
+      "openChat": [
+        {
+          "id": "openChatView",
+          "name": "Chats"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "openChat.newChat",
+        "title": "New Chat",
+        "category": "Open Chat",
+        "icon": "$(add)"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "openChat.newChat",
+        "key": "ctrl+shift+n",
+        "mac": "cmd+shift+n"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -w -p ./",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js"
+  },
+  "devDependencies": {
+    "@types/node": "^20.x",
+    "@types/vscode": "^1.84.0",
+    "@types/mocha": "^10.0.6",
+    "@vscode/test-electron": "^2.3.9",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "typescript": "^5.3.3",
+    "mocha": "^10.2.0"
+  }
+}
